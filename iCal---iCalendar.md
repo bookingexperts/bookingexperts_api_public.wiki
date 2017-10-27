@@ -104,8 +104,8 @@ It seems desirable to have:
 
 | Party                  | Domain UIDs | Stable UIDs  | Dates | Blocking mode                        |
 | ------                 | ---------   | ------------ | ----- | --------                             |
-| Booking Experts        | ✔           | ✘            | ✔     | Day of arrival till day of departure |
-| AirBnB                 | ✔           | ✔            | ✔     | Day of arrival till day of departure |
+| Booking Experts        | ✔           | ✔            | ✔     | Day of arrival till day of departure |
+| AirBnB                 | ✔           | ✘            | ✔     | Day of arrival till day of departure |
 | Wimdu                  | ✘           | ✘            | ✔     | Day of arrival till day of departure             |
 | Uwboeking              | ✘           | ✘            | ✘     | 00:00 day of arrival till 00:00 departure        |
 | 123Boeken              | ✘           | ✔            | ✘     | 14:00 day of arrival till 10:00 day of departure |
