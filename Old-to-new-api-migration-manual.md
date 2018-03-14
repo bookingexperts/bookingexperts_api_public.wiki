@@ -272,11 +272,11 @@ All the associations however are different. In the _data_ hash they are referenc
 
 | Old api | new api |
 | --- | --- |
-| An extra has one quantity type | An extra has an _amounts_ array, which, besides having just one entry with a type and prices, can also have multiple types and prices. This is used for packages, where a package can have, for example, a fixed price per reservation plus a certain price per person. You should either be able to handle extras built this way, or ignore packages (extras with multiple _amounts_) for now. |
-| prices contains an array of hashes with a price and start_date attribute | prices is an array where the first element is the current price and later elements are dates and the price from that date, e.g.: [10, '2018-05-01', 12, '2019-01-01', 13]. |
-| counts\_babies, counts\_children, counts\_adolescents and counts\_adults are seperate attributes | there is a counts\_guests array that contains the age categories that are counted, e.g. ['adults', 'babies'] |
-| there are plenty of quantity types | there is a type field that can be _fixed_, _per\_piece_, _per\_guest_, _per\_guest\_per\_day_, or _percentage_.<br />_per\_pet_ and _per\_pet\_per\_day_ is modeled as per_guest with _counts\_guest_ ['pets'].<br />The various percentage_* types are modeled by just one type _percentage_, with an _over\_classes_ array that contains the classes over which it is calculated: every extra has a _class_ for this.|
-| an extra can have a _start\_date_ and _end\_date_ | there is a _require\_stay\_overlaps_ attribute that can contain an array with periods. e.g.: [ [null, '2018-01-01'], ['2019-01-01', '2020-01-01'] ] for every date before 2018-01-01, and the period between 2019-01-01 and 2020-01-01 |
+| An extra has one quantity type. | An extra has an _amounts_ array, which, besides having just one entry with a type and prices, can also have multiple types and prices. This is used for packages, where a package can have, for example, a fixed price per reservation plus a certain price per person. Packages are not supported in the old api. You should either be able to handle extras built this way, or ignore packages for now, in which case you won't be missing anything you're not missing already while using the old api.|
+| Prices contains an array of hashes with a price and start_date attribute. | Prices is an array where the first element is the current price and later elements are dates and the price from that date, e.g.: [10, '2018-05-01', 12, '2019-01-01', 13]. |
+| counts\_babies, counts\_children, counts\_adolescents and counts\_adults are seperate attributes. | There is a counts\_guests array that contains the age categories that are counted, e.g. ['adults', 'babies'] |
+| There are plenty of quantity types | There is a type field that can be _fixed_, _per\_piece_, _per\_guest_, _per\_guest\_per\_day_, or _percentage_.<br />_per\_pet_ and _per\_pet\_per\_day_ is modeled as per_guest with _counts\_guest_ ['pets'].<br />The various percentage_* types are modeled by just one type _percentage_, with an _over\_classes_ array that contains the classes over which it is calculated: every extra has a _class_ for this.|
+| An extra can have a _start\_date_ and _end\_date_. | There is a _require\_stay\_overlaps_ attribute that can contain an array with periods. e.g.: [ [null, '2018-01-01'], ['2019-01-01', '2020-01-01'] ] for every date before 2018-01-01, and the period between 2019-01-01 and 2020-01-01.<br />Standard extras as communicated through the old api will always have only one entry in the array, so can be directly mapped to the old data structure. If you wish to support the new packages: they can have multiple entries here, so this will need to be supported as well.<br />In case of packages there can also be a _require\_booking\_in_ attribute that contains an array with periods in which the package can be booked. As opposed to _require\_stay\_overlaps_, that depends on when the customer will stay in the accommodation, _require\_booking\_in_ depends on the date on which the reservation is made.<br />Again: packages are a new feature, so if you ignore any entries with _require\_booking\_in_ or with multiple entries in the _require\_stay\_overlaps_ array, you won't miss anything you're not missing already.|
 | an extra cannot have a maximum quantity | an extra can have a maximum\_quantity, that will be enforced. |
 
 Availability
@@ -293,7 +293,7 @@ curl -g "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categori
 New api:
 
 ```
-curl -g "https://api.bookingexperts.nl/v1/availabilities/search?filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID" \
+curl -g "https://api.bookingexperts.nl/v1/availabilities/search?include=discount_campaign&filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID" \
   -H "Accept: application/vnd.api+json" \
   -H "Authorization: Token $API_KEY"
 ```
@@ -307,7 +307,7 @@ curl -g "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categori
 New api for all-in prices:
 
 ```
-curl -g "https://api.bookingexperts.nl/v1/availabilities/search?filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID&filter[guest_group][adults]=2&filter[guest_group][childs]=1" \
+curl -g "https://api.bookingexperts.nl/v1/availabilities/search?include=discount_campaign&filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID&filter[guest_group][adults]=2&filter[guest_group][childs]=1" \
   -H "Accept: application/vnd.api+json" \
   -H "Authorization: Token $API_KEY"
 ```
@@ -334,8 +334,8 @@ The datastructure returned by both apis is also slightly different. Old api:
   "checkout_date":"2018-03-23",
   "period_type":"week",
   "price":400.0,
-  "original_price":400.0,
-  "discount_names":"",
+  "original_price":500.0,
+  "discount_names":"Zomerkorting",
   "stock":1,
   "available_for_pets":false
 }]
