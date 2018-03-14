@@ -1,0 +1,624 @@
+Introduction
+============
+
+The new api follows the [jsonapi](http://jsonapi.org/) convention. The responses are json, just like in the old api, but:
+1. The top level contains a _data_ key that contains the primary data. In the old api the top level contains the primary data.
+2. The new api uses pagination. Any response except for the _search_ action contains a _links_ key that contains links to _first_, _self_, _next_, _prev_ and _last_ to traverse the pages.
+3. The new api includes the api key as part of a _Authorization_ HTTP header instead of a query string parameter.
+4. The new api allows you to fetch multiple locales at once, instead of one locale at a time. The requested locales can be passed as a _Accept-Language_ HTTP header, and every translated field contains a hash mapping language codes to the content for that language.
+5. For the new api you should use the _API_KEY_ for your tour operator account instead of the _API_KEY_ for the park. If you dont have a tour operator account yet, you can create one by clicking [here](https://app.bookingexperts.nl/nl/tour_operator_group_accounts/new).
+
+In this document we will give examples on how the old and the new api handles things with _curl_ commands. To run these commands make sure you set:
+
+```
+export API_KEY=PASTE_YOUR_API_KEY
+export ADMIN_ID=PASTE_ADMINISTRATION_ID
+export ORGANIZATION_ID=PASTE_ORGANIZATION_ID
+```
+
+We will leave out any new features the new api has but the old api lacks since the aim of this document is solely to facilitate easy migration. This means that in the examples, some attributes that will be returned by the new api will not be shown in the output since they will be irrelevant. Still we recommend checking out the [new api documentation](https://developers.bookingexperts.com) to see al the new features we offer and implement them if desired.
+
+Fetch categories
+================
+
+To fetch all categories with the old api, you would do:
+
+```
+curl https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories.json?api_key=$API_KEY
+```
+
+With the new api, to get all the same data you would get with the old api, you would do:
+
+```
+curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/categories?include=tags,images,city,extras,costs \
+  -H "Accept: application/vnd.api+json" \
+  -H "Authorization: Token $API_KEY" \
+  -H "Accept-Language: nl"
+```
+
+The data structure returned contains all the info you would get with the old api, but the structure is different. Here is an example comparing the old and new structure. Note that we removed all the things from the new structure that were not yet supported in the old one, since those are not relevant in converting the old api to the new one.
+
+Old api
+
+```json
+[
+    {
+        "longitude" : 0,
+        "latitude" : 0,
+        "number_of_showers" : 1,
+        "number_of_beds" : 2,
+        "number_of_child_beds" : 2,
+        "number_of_toilets" : 2,
+        "number_of_child_chairs" : 1,
+        "number_of_bedrooms" : 1,
+        "number_of_parking_spots" : 1,
+        "number_of_bathrooms" : 1,
+        "max_baby_age" : 1,
+        "max_child_age" : 11,
+        "max_adolescent_age" : 17,
+        "max_number_of_people" : 1,
+        "max_number_of_babies" : 0,
+        "max_number_of_pets" : 0,
+        "name" : "Comfortable room",
+        "description" : "Comfortable accommodation at a perfect location.",
+        "short_description" : "Comfort and location!",
+        "address" : "Dorpsstraat",
+        "required_extras": [
+          {
+            "extra_type" : "other",
+	    "description" : null,
+	    "counts_till" : 9999,
+            "counts_babies" : false,
+            "counts_children" : true,
+	    "counts_adolescents" : true,
+	    "counts_adults" : true,
+            "counts_from" : 2,
+            "invoiced_by_tour_operator" : false,
+            "prices" : [
+              {
+                "price" : 10,
+                "start_date" : "2017-11-13"
+              },
+              {
+                "price" : 12,
+                "start_date" : "2018-05-01"
+              }
+            ],
+            "name" : "Additional person",
+            "quantity_type" : "per_person_per_day",
+            "id" : 20071
+          }
+        ],
+	"optional_extras": [
+        ],
+        "images" : [
+          {
+            "image_url" : "https://app-media.bookingexperts.nl/uploads/image/image/40843/large_288836_1185703084_large.jpg",
+            "image_season" : "whole_year",
+            "image_position" : 0
+          }
+        ],
+        "tags" : [
+          {
+            "name" : "Wi-Fi",
+            "semantic" : "other",
+            "id" : 286,
+            "value" : null,
+            "search" : true
+          },
+        ]
+    }
+]
+```
+
+New api:
+
+```json
+{
+   "data" : [
+      {
+         "id" : "4764",
+         "type" : "categories",
+         "relationships" : {
+            "images" : {
+               "data" : [
+                  {
+                     "type" : "images",
+                     "id" : "40843"
+                  },
+               ]
+            },
+            "city" : {
+               "data" : {
+                  "type" : "cities",
+                  "id" : "219"
+               }
+            },
+            "costs" : {
+               "data" : [
+                  {
+                     "id" : "invoice_item_template_20071",
+                     "type" : "costs"
+                  }
+               ]
+            },
+            "extras" : {
+               "data" : [
+                  {
+                     "id" : "invoice_item_template_20072",
+                     "type" : "extras"
+                  }
+               ]
+            },
+            "tags" : {
+               "data" : [
+                  {
+                     "id" : "58",
+                     "type" : "tags"
+                  },
+               ]
+            }
+         },
+         "attributes" : {
+            "longitude" : 0,
+            "latitude" : 0,
+            "number_of_showers" : 1,
+            "number_of_beds" : 2,
+            "number_of_child_beds" : 2,
+            "number_of_toilets" : 2,
+            "number_of_child_chairs" : 1,
+            "number_of_bedrooms" : 1,
+            "number_of_parking_spots" : 1,
+            "number_of_bathrooms" : 1,
+            "max_baby_age" : 1,
+            "max_child_age" : 11,
+            "max_adolescent_age" : 17,
+            "max_number_of_people" : 1,
+            "max_number_of_babies" : 0,
+            "max_number_of_pets" : 0,
+            "rentable_type" : "bungalow",
+            "highlighted" : false,
+            "name" : {
+               "en" : "Comfortable room"
+            },
+            "description" : {
+               "en" : "Comfortable accommodation at a perfect location."
+            },
+            "short_description" : {
+               "en" : "Comfort and location!"
+            },
+            "address" : "Dorpsstraat"  
+         }
+      }
+   ],  
+   "included" : [
+      {
+         "attributes" : {
+            "name" : {
+               "en" : "Additional person"
+            },
+            "description" : {
+               "en" : "First 2 people are free, above you'll pay extra."
+            },
+            "amounts" : [
+               {
+                  "class" : "rent",
+                  "type" : "per_guest_per_day",
+                  "counts_from" : 2,
+                  "prices" : [
+                     10, "2018-05-01", 12
+                  ],
+                  "counts_guests" : [
+                     "adults",
+                     "adolescents",
+                     "children"
+                  ]
+               }
+            ]
+         },
+         "type" : "costs",
+         "id" : "invoice_item_template_20071"
+      },
+      {
+         "id" : "219",
+         "type" : "cities",
+         "attributes" : {
+            "name" : {
+               "en" : "Amsterdam"
+            }
+         }
+      },
+      {
+         "id" : "40843",
+         "type" : "images",
+         "attributes" : {
+            "position" : 0,
+            "image_url" : {
+               "large" : "https://app-media.bookingexperts.nl/uploads/image/image/40843/large_288836_1185703084_large.jpg",
+               "thumb" : "https://app-media.bookingexperts.nl/uploads/image/image/40843/thumb_288836_1185703084_large.jpg",
+               "polaroid" : "https://app-media.bookingexperts.nl/uploads/image/image/40843/polaroid_288836_1185703084_large.jpg",
+               "banner" : "https://app-media.bookingexperts.nl/uploads/image/image/40843/banner_288836_1185703084_large.jpg",
+               "original" : "https://app-media.bookingexperts.nl/uploads/image/image/40843/288836_1185703084_large.jpg"
+            },
+            "season" : "whole_year"
+         }
+      },
+      {
+         "type" : "tags",
+         "attributes" : {
+            "position" : 58,
+            "name" : {
+               "en" : "Wi-Fi"
+            }
+         },
+         "id" : "286"
+      },
+   ],
+
+}
+```
+
+
+
+First start with the things that are the same: these attributes are exactly the same:
+
+```
+longitude latitude number_of_showers number_of_beds number_of_child_beds number_of_toilets number_of_child_chairs number_of_bedrooms number_of_parking_spots number_of_bathrooms max_baby_age max_child_age max_adolescent_age max_number_of_people max_number_of_babies max_number_of_pets
+```
+
+The translatable fields are called the same, but in the new api they contain a hash mapping languages to the actual string.
+
+All the associations however are different. In the _data_ hash they are referenced by key, and in the _includes_ you can find the actual data. These are city, images, tags, and extras, which in the new api are called differently. _required\_extras_ become costs in the new api, and _optional\_extras_ become extras in the new api. While the data structure of images, city, and tags are similar enough, and won't need any further elaboration, the costs changed a bit:
+
+| Old api | new api |
+| --- | --- |
+| An extra has one quantity type | An extra has an _amounts_ array, which, besides having just one entry with a type and prices, can also have multiple types and prices. This is used for packages, where a package can have, for example, a fixed price per reservation plus a certain price per person. You should either be able to handle extras built this way, or ignore packages (extras with multiple _amounts_) for now. |
+| prices contains an array of hashes with a price and start_date attribute | prices is an array where the first element is the current price and later elements are dates and the price from that date, e.g.: [10, '2018-05-01', 12, '2019-01-01', 13]. |
+| counts\_babies, counts\_children, counts\_adolescents and counts\_adults are seperate attributes | there is a counts\_guests array that contains the age categories that are counted, e.g. ['adults', 'babies'] |
+| there are plenty of quantity types | there is a type field that can be _fixed_, _per\_piece_, _per\_guest_, _per\_guest\_per\_day_, or _percentage_.<br />_per\_pet_ and _per\_pet\_per\_day_ is modeled as per_guest with _counts\_guest_ ['pets'].<br />The various percentage_* types are modeled by just one type _percentage_, with an _over\_classes_ array that contains the classes over which it is calculated: every extra has a _class_ for this.|
+| an extra can have a _start\_date_ and _end\_date_ | there is a _require\_stay\_overlaps_ attribute that can contain an array with periods. e.g.: [ [null, '2018-01-01'], ['2019-01-01', '2020-01-01'] ] for every date before 2018-01-01, and the period between 2019-01-01 and 2020-01-01 |
+| an extra cannot have a maximum quantity | an extra can have a maximum\_quantity, that will be enforced. |
+
+Availability
+============
+
+In the old api there was an availability endpoint that returned all combinations of available periods and prices in a given range. In the new api there is a search endpoint that offers a bit more flexibility. To get similar behavior you could translate the call as follows:
+
+Old api:
+
+```
+curl -g "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/availability.json?api_key=API_KEY&start_date=2018-1-1&end_date=2018-7-1&nights=week"
+```
+
+New api:
+
+```
+curl -g "https://api.bookingexperts.nl/v1/availabilities/search?filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID" \
+  -H "Accept: application/vnd.api+json" \
+  -H "Authorization: Token $API_KEY"
+```
+
+Old api for all-in prices:
+
+```
+curl -g "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/availability.json?api_key=API_KEY&start_date=2018-1-1&end_date=2018-7-1&nights=week&number_of_adults=3&number_of_adolescents=0&number_of_childs=1&number_of_babies=0"
+```
+
+New api for all-in prices:
+
+```
+curl -g "https://api.bookingexperts.nl/v1/availabilities/search?filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID&filter[guest_group][adults]=2&filter[guest_group][childs]=1" \
+  -H "Accept: application/vnd.api+json" \
+  -H "Authorization: Token $API_KEY"
+```
+
+The new api does not support named lenght of stays (week, midweek, weekend etc.). Instead you should always use a numerical _los_. You can combine this with a _wday_ filter to filter on partical arrival days (0 is sunday). E.g. to fetch midweeks you can use:
+
+```
+filters[los]=4&filters[wday]=1
+```
+
+You to search on ranges of length of stays, you can use e.g.:
+
+```
+filters[los]=1..21
+```
+
+The new api makes it possible to do much more elaborate filtering, grouping and sorting, which makes it really flexible for doing all kinds of searches. This is beyond the scope of this document, but if you're interested, you can take a look [here](https://developers.bookingexperts.com/#search-availabilities).
+
+The datastructure returned by both apis is also slightly different. Old api:
+
+```json
+[{
+  "arrival_date":"2018-03-16",
+  "checkout_date":"2018-03-23",
+  "period_type":"week",
+  "price":400.0,
+  "original_price":400.0,
+  "discount_names":"",
+  "stock":1,
+  "available_for_pets":false
+}]
+```
+
+New api:
+
+```json
+{
+  "data": [
+    {
+      "type": "availabilities",
+      "id": 21937190,
+      "attributes": {
+        "start_date": "2017-08-01",
+        "los": 2,
+        "price": 400.0,
+        "original_price": 400.0,
+        "rent_price": 120.0,
+        "original_rent_price": 120.0,
+        "stock": 1
+      }
+    }
+  ]
+}
+```
+
+The important differences are that the new api uses _start\_date_ / _los_ pairs to describe periods, while the old api uses _arrival\_date_ / _checkout\_date_ pairs. Also, the old api contains either the all in price, or the rent price, depending on whether _number\_of\_adults_ is passed to the query. The new api contains both in the form of _price_ and _original\_price_ which contain the all in price, and _rent\_price_ and _original\_rent\_price_ which contain the rent price.
+
+Finally note the _stock_ attribute. This attribute has moved from the _categories_ call in the old api to this place, so if you depend on _stock_ this is where you should now get this information from.
+
+Reservation
+===========
+
+To make a reservation in the old api, you would do:
+
+```
+curl -X POST "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/reservations.json?api_key=$API_KEY -d '
+{
+	"reservation": {
+		"start_date": "2018-4-2",
+		"end_date": "2018-4-9",
+		"remote_booking_nr": "BN001",
+		"number_of_adults": 2,
+		"email": "example@example.com",
+		"phone": "0612345678",
+		"title": "mr",
+		"first_name": "John",
+		"last_name": "Doe",
+		"date_of_birth": "1989-01-25",
+		"address": "Street, #1",
+		"postalcode": "1234AB",
+		"city": "Enschede",
+		"country": "Nederland",
+		"extras": {
+			"22504": 5
+		}
+	}
+}' -H 'Content-Type: application/json' 
+
+curl -X PUT "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/reservations/<reservation_id>/confirm.json"
+```
+
+To do this in the new api, you would have to do the following:
+
+```
+curl "https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations?place=true&confirm=true" -d '
+  {
+    "data": {
+      "type": "reservations",
+      "attributes": {
+        "start_date": "2018-4-9",
+        "end_date": "2018-4-16",
+        "guest_group": {
+            "adults": 2
+        },
+        "title": "mr",
+        "first_name": "John",
+        "last_name": "Doe",
+        "date_of_birth": "1983-11-05",
+        "email": "info@bookingexperts.nl",
+        "phone": "0647778135",
+        "address": "Het eeftink",
+        "number": "11-12",
+        "city": "Enschede",
+        "postalcode": "7541WH",
+        "country_code": "NL",
+        "remote_booking_nr": "B123",
+        "chosen_extras": [{
+          "extra_id": "invoice_item_template_22504",
+          "quantity": 5
+        }]
+      },
+      "relationships": {
+        "category": {
+          "data": {
+            "type": "categories",
+            "id": "4765"
+          }
+        }
+      }
+    }
+  }' -X POST \
+  -H "Accept: application/vnd.api+json" \
+  -H "Content-Type: application/vnd.api+json" \
+  -H "Authorization: Token $API_KEY"
+```
+
+If you still want to do the confirmation in a seperate call, so that you can temporary reserve before sending your customer to the payment process at your end, you can leave out the confirm=true and later do an update on this reservation like:
+
+```
+curl -X PATCH "https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations/<reservation_id>?token=<token>&confirm=true" \
+  -H "Accept: application/vnd.api+json" \
+  -H "Content-Type: application/vnd.api+json" \
+  -H "Authorization: Token $API_KEY"
+```
+
+with the token and reservation_id returned by the first call.
+
+These calls return a datastructure like:
+
+```json
+{
+   "data" : {
+      "relationships" : {
+         "category" : {
+            "data" : {
+               "id" : "4765",
+               "type" : "categories"
+            }
+         },
+      },
+      "attributes" : {
+         "guest_group" : {
+            "babies" : 0,
+            "pets" : 0,
+            "adolescents" : 0,
+            "adults" : 2,
+            "children" : 0
+         },
+         "chosen_extras" : [
+            {
+               "extra_id" : "invoice_item_template_22504",
+               "quantity" : 5
+            }
+         ],
+         "status" : "placed",
+         "token" : "e029cc34077a2a2a73b91bc6b93d6047a69259a6",
+         "start_date" : "2018-04-02",
+         "end_date" : "2018-04-09",
+         "email" : "info@bookingexperts.nl",
+         "title" : "mr",
+         "first_name" : "John",
+         "last_name" : "Doe",
+         "address" : "Het eeftink",
+         "number" : "11-12",
+         "postalcode" : "7541WH",
+         "city" : "Enschede",
+         "country_code" : "NL",
+         "phone" : "0647778135",
+         "date_of_birth" : "1983-11-05",
+         "payment_plan_options" : [
+            {
+               "id" : "total",
+               "price" : 705
+            },
+            {
+               "price" : 282,
+               "id" : "downpayment",
+               "description" : "(40% van totaal), overige € 423,00 (60%) moet betaald zijn voor 02-04-2018"
+            }
+         ],
+         "receive_newsletter" : true
+      },
+      "links" : {
+         "pay" : "https://api.bookingexperts.nl/nl/front/parks/315:Demo-Rob/reservations/1085729/payment_requests/new?token=e029cc34077a2a2a73b91bc6b93d6047a69259a6"
+      },
+      "id" : "1085729",
+      "type" : "reservations"
+   }
+}
+```
+
+To _payment_plan_options_ array contains the options for payments, of which the one with id 'total' will always contain the full amount the customer will have to pay. If you would like to let the park handle the payment, you can redirect the customer to the pay link.
+
+Price calculation
+=================
+
+In both the old and the new api it is possible to preview the total price somebody will have to pay.
+
+Old api:
+
+```
+curl "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/price.json?api_key=API_KEY&start_date=2018-7-1&end_date=2018-7-8&number_of_adults=4&number_of_babies=2&extras[131]=2" 
+```
+
+New api:
+
+```
+curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations/preview -d '
+  {
+    "data": {
+      "type": "reservations",
+      "attributes": {
+        "start_date": "2018-07-01",
+        "end_date": "2018-07-08",
+        "guest_group": {
+          "adults": 4,
+	  "babies": 1
+        },
+        "currency": "EUR"
+      },
+      "relationships": {
+        "category": {
+          "data": {
+            "type": "categories",
+            "id": "$CATEGORY_ID"
+          }
+        },
+	"chosen_extras": [{
+	  "extra_id": "invoice_item_template_131",
+          "quanity": 2
+	}]
+      }
+    }
+  }' -X POST \
+  -H "Accept: application/vnd.api+json" \
+  -H "Content-Type: application/vnd.api+json" \
+  -H "Authorization: Token $API_KEY"
+
+```
+
+Note that we pass optional extras as part of the _chosen\_extras_ relationship in the json body. The id is the same as that fetched from the _categories_ call's _extras_ relationship.
+
+The old api returns
+
+```json
+{
+	"category_id":31,
+	"arrival_date":"2018-07-01",
+	"checkout_date":"2018-07-08",
+	"number_of_adults":4,
+	"number_of_babies":1,
+	"rent":"500.0",
+	"total_price":"540.0",
+}
+```
+
+While the new api returns
+
+```json
+{
+  "data": {
+    "type": "reservations",
+    "attributes": {
+      "start_date": "2018-07-01",
+      "end_date": "2018-07-08",
+      "currency": "EUR",
+      "guest_group": {
+        "adults": 4,
+        "adolescents": 0,
+        "children": 0,
+        "babies": 1,
+        "pets": 0
+      },
+      "payment_plan_options" : [
+         {
+           "price" : 540,
+           "id" : "total"
+         }
+      ],
+    },
+    "relationships": {
+      "category": {
+        "data": {
+          "type": "categories",
+          "id": "31"
+        }
+      },
+    }
+  }
+}
+```
+
+As you can see, the new api accepts and returns the same datastructure for a preview as for the create reservation api.
+
