@@ -268,7 +268,9 @@ longitude latitude number_of_showers number_of_beds number_of_child_beds number_
 
 The translatable fields are called the same, but in the new api they contain a hash mapping languages to the actual string.
 
-All the associations however are different. In the _data_ hash they are referenced by key, and in the _includes_ you can find the actual data. These are city, images, tags, and extras, which in the new api are called differently. _required\_extras_ become costs in the new api, and _optional\_extras_ become extras in the new api. While the data structure of images, city, and tags are similar enough, and won't need any further elaboration, the costs changed a bit:
+All the associations however are different. In the _data_ hash they are referenced by key, and in the _includes_ you can find the actual data. These are city, images, tags, and extras, which in the new api are called differently. _required\_extras_ become costs in the new api, and _optional\_extras_ become extras in the new api. 
+
+While the data structure of images, city, and tags are similar enough, and won't need any further elaboration, the costs changed a bit:
 
 | Old api | new api |
 | --- | --- |
@@ -349,13 +351,21 @@ New api:
     {
       "type": "availabilities",
       "id": 21937190,
+      "relationships" : {
+        "discount_campaign" : {
+          "data" : {
+            "id" : "2603",
+            "type" : "discount_campaigns"
+          }
+        }
+      },
       "attributes": {
         "start_date": "2017-08-01",
         "los": 2,
         "price": 400.0,
-        "original_price": 400.0,
-        "rent_price": 120.0,
-        "original_rent_price": 120.0,
+        "original_price": 500.0,
+        "rent_price": 220.0,
+        "original_rent_price": 320.0,
         "stock": 1
       }
     }
@@ -364,6 +374,34 @@ New api:
 ```
 
 The important differences are that the new api uses _start\_date_ / _los_ pairs to describe periods, while the old api uses _arrival\_date_ / _checkout\_date_ pairs. Also, the old api contains either the all in price, or the rent price, depending on whether _number\_of\_adults_ is passed to the query. The new api contains both in the form of _price_ and _original\_price_ which contain the all in price, and _rent\_price_ and _original\_rent\_price_ which contain the rent price.
+
+For discounts, the old api contained the _discount\_names_ attribute, that immediately contained the name of applicable discounts. The new api contains a relation with the id of a discount campaign. If you want to show discount names, you should synchronize those by calling the discount_campaigns endpoint like this:
+
+```
+curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/discount_campaigns \
+  -H "Accept: application/vnd.api+json" \
+  -H "Authorization: Token $API_KEY" \
+  -H "Accept-Language: nl,en"
+```
+
+Which will respond with a lot more information than we used to have, like images and descriptions. However, for compatibility with the old api you'll just be interested in the name attributes:
+
+```json
+{
+  "data": [
+    {
+      "type": "discount_campaigns",
+      "id": "2603",
+      "attributes": {
+        "name": {
+          "nl": "Zomerkorting",
+          "en": "Summer discount"
+        }
+      }
+    }
+  ]
+}
+```
 
 Finally note the _stock_ attribute. This attribute has moved from the _categories_ call in the old api to this place, so if you depend on _stock_ this is where you should now get this information from.
 
