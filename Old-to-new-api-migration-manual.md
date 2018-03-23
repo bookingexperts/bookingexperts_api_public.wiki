@@ -3,14 +3,14 @@ Introduction
 
 The new api follows the [jsonapi](http://jsonapi.org/) convention. The responses are json, just like in the old api, but:
 1. The top level contains a `data` key that contains the primary data. In the old api the top level contains the primary data.
-2. The new api uses pagination. Any response except for the _search_ action contains a _links_ key that contains links to _first_, _self_, _next_, _prev_ and _last_ to traverse the pages.
-3. The new api includes the api key as part of a _Authorization_ HTTP header instead of a query string parameter.
-4. The new api allows you to fetch multiple locales at once, instead of one locale at a time. The requested locales can be passed as a _Accept-Language_ HTTP header, and every translated field contains a hash mapping language codes to the content for that language.
-5. For the new api you should use the _API_KEY_ for your tour operator account instead of the _API_KEY_ for the park. If you dont have a tour operator account yet, you can create one by clicking [here](https://app.bookingexperts.nl/nl/tour_operator_group_accounts/new).
+2. The new api uses pagination. Any response except for the `/v1/availabilities/search` action contains a `links` key that contains links to `first`, `self`, `next`, `prev` and `last` to traverse the pages.
+3. The new api includes the api key as part of a `Authorization` HTTP header instead of a query string parameter.
+4. The new api allows you to fetch multiple locales at once, instead of one locale at a time. The requested locales can be passed as a `Accept-Language` HTTP header, and every translated field contains a hash mapping language codes to the content for that language.
+5. For the new api you should use the `API_KEY` for your tour operator account instead of the `API_KEY` for the park. If you dont have a tour operator account yet, you can create one by clicking [here](https://app.bookingexperts.nl/nl/tour_operator_group_accounts/new).
 
-In this document we will give examples on how the old and the new api handles things with _curl_ commands. To run these commands make sure you set:
+In this document we will give examples on how the old and the new api handles things with `curl` commands. To run these commands make sure you set environment variables. `bash` example:
 
-```
+```bash
 export API_KEY=PASTE_YOUR_API_KEY
 export ADMIN_ID=PASTE_ADMINISTRATION_ID
 export ORGANIZATION_ID=PASTE_ORGANIZATION_ID
@@ -23,14 +23,14 @@ Fetch categories
 
 To fetch all categories with the old api, you would do:
 
-```
-curl https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories.json?api_key=$API_KEY
+```bash
+curl "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories.json?api_key=$API_KEY"
 ```
 
 With the new api, to get all the same data you would get with the old api, you would do:
 
-```
-curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/categories?include=tags,images,city,extras,costs \
+```bash
+curl "https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/categories?include=tags,images,city,extras,costs" \
   -H "Accept: application/vnd.api+json" \
   -H "Authorization: Token $API_KEY" \
   -H "Accept-Language: nl"
@@ -288,13 +288,13 @@ In the old api there was an availability endpoint that returned all combinations
 
 Old api:
 
-```
+```bash
 curl -g "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/availability.json?api_key=API_KEY&start_date=2018-1-1&end_date=2018-7-1&nights=week"
 ```
 
 New api:
 
-```
+```bash
 curl -g "https://api.bookingexperts.nl/v1/availabilities/search?include=discount_campaign&filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID" \
   -H "Accept: application/vnd.api+json" \
   -H "Authorization: Token $API_KEY"
@@ -302,13 +302,13 @@ curl -g "https://api.bookingexperts.nl/v1/availabilities/search?include=discount
 
 Old api for all-in prices:
 
-```
+```bash
 curl -g "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/availability.json?api_key=API_KEY&start_date=2018-1-1&end_date=2018-7-1&nights=week&number_of_adults=3&number_of_adolescents=0&number_of_childs=1&number_of_babies=0"
 ```
 
 New api for all-in prices:
 
-```
+```bash
 curl -g "https://api.bookingexperts.nl/v1/availabilities/search?include=discount_campaign&filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID&filter[guest_group][adults]=2&filter[guest_group][childs]=1" \
   -H "Accept: application/vnd.api+json" \
   -H "Authorization: Token $API_KEY"
@@ -410,7 +410,7 @@ Reservation
 
 To make a reservation in the old api, you would do:
 
-```
+```bash
 curl -X POST "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/reservations.json?api_key=$API_KEY -d '
 {
 	"reservation": {
@@ -439,7 +439,7 @@ curl -X PUT "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/rese
 
 To do this in the new api, you would have to do the following:
 
-```
+```bash
 curl "https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations?place=true&confirm=true" -d '
   {
     "data": {
@@ -566,13 +566,13 @@ In both the old and the new api it is possible to preview the total price somebo
 
 Old api:
 
-```
+```bash
 curl "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/price.json?api_key=API_KEY&start_date=2018-7-1&end_date=2018-7-8&number_of_adults=4&number_of_babies=2&extras[131]=2" 
 ```
 
 New api:
 
-```
+```bash
 curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations/preview -d '
   {
     "data": {
