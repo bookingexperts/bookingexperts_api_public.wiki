@@ -2,7 +2,7 @@ Introduction
 ============
 
 The new api follows the [jsonapi](http://jsonapi.org/) convention. The responses are json, just like in the old api, but:
-1. The top level contains a _data_ key that contains the primary data. In the old api the top level contains the primary data.
+1. The top level contains a `data` key that contains the primary data. In the old api the top level contains the primary data.
 2. The new api uses pagination. Any response except for the _search_ action contains a _links_ key that contains links to _first_, _self_, _next_, _prev_ and _last_ to traverse the pages.
 3. The new api includes the api key as part of a _Authorization_ HTTP header instead of a query string parameter.
 4. The new api allows you to fetch multiple locales at once, instead of one locale at a time. The requested locales can be passed as a _Accept-Language_ HTTP header, and every translated field contains a hash mapping language codes to the content for that language.
