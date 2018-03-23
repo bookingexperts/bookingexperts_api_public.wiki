@@ -39,6 +39,7 @@ curl "https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/categories?incl
 The data structure returned contains all the info you would get with the old api, but the structure is different. Here is an example comparing the old and new structure. Note that we removed all the things from the new structure that were not yet supported in the old one, since those are not relevant in converting the old api to the new one.
 
 Old api
+----------
 
 ```json
 [
@@ -111,7 +112,8 @@ Old api
 ]
 ```
 
-New api:
+New api
+----------
 
 ```json
 {
@@ -286,13 +288,15 @@ Availability
 
 In the old api there was an availability endpoint that returned all combinations of available periods and prices in a given range. In the new api there is a search endpoint that offers a bit more flexibility. To get similar behavior you could translate the call as follows:
 
-Old api:
+Old api
+----------
 
 ```bash
 curl -g "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/availability.json?api_key=API_KEY&start_date=2018-1-1&end_date=2018-7-1&nights=week"
 ```
 
-New api:
+New api
+----------
 
 ```bash
 curl -g "https://api.bookingexperts.nl/v1/availabilities/search?include=discount_campaign&filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID" \
@@ -328,7 +332,10 @@ filters[los]=1..21
 
 The new api makes it possible to do much more elaborate filtering, grouping and sorting, which makes it really flexible for doing all kinds of searches. This is beyond the scope of this document, but if you're interested, you can take a look [here](https://developers.bookingexperts.com/#search-availabilities).
 
-The datastructure returned by both apis is also slightly different. Old api:
+The datastructure returned by both apis is also slightly different.
+
+Old api
+--------
 
 ```json
 [{
@@ -343,7 +350,8 @@ The datastructure returned by both apis is also slightly different. Old api:
 }]
 ```
 
-New api:
+New api
+--------
 
 ```json
 {
@@ -564,13 +572,15 @@ Price calculation
 
 In both the old and the new api it is possible to preview the total price somebody will have to pay.
 
-Old api:
+Old api
+--------
 
 ```bash
 curl "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/price.json?api_key=API_KEY&start_date=2018-7-1&end_date=2018-7-8&number_of_adults=4&number_of_babies=2&extras[131]=2" 
 ```
 
-New api:
+New api
+--------
 
 ```bash
 curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations/preview -d '
@@ -608,7 +618,8 @@ curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations/pre
 
 Note that we pass optional extras as part of the _chosen\_extras_ relationship in the json body. The id is the same as that fetched from the _categories_ call's _extras_ relationship.
 
-The old api returns
+Old api
+--------
 
 ```json
 {
@@ -622,7 +633,8 @@ The old api returns
 }
 ```
 
-While the new api returns
+New api
+--------
 
 ```json
 {
