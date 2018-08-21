@@ -622,6 +622,10 @@ curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations/pre
           "adults": 4,
 	  "babies": 1
         },
+	"chosen_extras": [{
+	  "extra_id": "invoice_item_template_131",
+          "quanity": 2
+	}],
         "currency": "EUR"
       },
       "relationships": {
@@ -630,11 +634,7 @@ curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations/pre
             "type": "categories",
             "id": "$CATEGORY_ID"
           }
-        },
-	"chosen_extras": [{
-	  "extra_id": "invoice_item_template_131",
-          "quanity": 2
-	}]
+        }
       }
     }
   }' -X POST \
@@ -644,7 +644,7 @@ curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/reservations/pre
 
 ```
 
-Note that we pass optional extras as part of the `chosen_extras` relationship in the json body. The `id` is the same as that fetched from the `categories` call's `extras` relationship.
+Note that we pass optional extras as part of the `chosen_extras` attribute in the json body. The `id` is the same as that fetched from the `categories` call's `extras` relationship.
 
 Old api
 --------
