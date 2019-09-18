@@ -310,7 +310,7 @@ The `required_extras` ( new api: `costs` ) changed a bit:
 Availability
 ============
 
-[In the old api there was an availability endpoint](https://www.bookingexperts.nl/oude-api#availability) that returned all combinations of available periods and prices in a given range. [In the new api there is an availabilities/search](https://developers.bookingexperts.com/#search-availabilities) endpoint that offers a bit more flexibility. To get similar behaviour you could translate the call as follows:
+[In the old api there was an availability endpoint](https://www.bookingexperts.nl/oude-api#availability) that returned all combinations of available periods and prices in a given range. [In the new api there is an categories/availabilities](https://developers.bookingexperts.com/#category-availabilities) endpoint that is better suited for the job. To get similar behaviour you could translate the call as follows:
 
 Old api
 ----------
@@ -323,40 +323,16 @@ New api
 ----------
 
 ```bash
-curl -g "https://api.bookingexperts.nl/v1/availabilities/search?include=discount_campaign&filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID" \
-  -H "Accept: application/vnd.api+json" \
+curl https://api.bookingexperts.nl/v1/administrations/$ADMIN_ID/categories/$CATEGORY_ID/availabilities \
+  -H "Accept: text/csv" \
   -H "Authorization: Token $API_KEY"
 ```
 
-### Old api for all-in prices
+It's basically returns all possible stays with the rent price. No need to use different filters for date ranges and length of stays.
 
-```bash
-curl -g "https://tour-operator-api.bookingexperts.nl/nl/parks/$ADMIN_ID/categories/$CATEGORY_ID/availability.json?api_key=API_KEY&start_date=2018-1-1&end_date=2018-7-1&nights=week&number_of_adults=3&number_of_adolescents=0&number_of_childs=1&number_of_babies=0"
-```
+The cool thing is that you can call this endpoint with a `If-Modified-Since` header so it will only return changes. This will save a lot of computational costs on the client side because not everything has to be processed all the time.
 
-### New api for all-in prices
-
-```bash
-curl -g "https://api.bookingexperts.nl/v1/availabilities/search?include=discount_campaign&filter[start_date]=2017-08-01..2018-7-1&filter[los]=7&filter[administration_ids]=$ADMIN_ID&filter[category_ids]=$CATEGORY_ID&filter[guest_group][adults]=2&filter[guest_group][childs]=1" \
-  -H "Accept: application/vnd.api+json" \
-  -H "Authorization: Token $API_KEY"
-```
-
-The new api does not support named length of stays (`week`, `midweek`, `weekend` etc.). Instead you should always use a numerical `los`. You can combine this with a `wday` filter to filter on partical arrival days (0 is sunday). E.g. to fetch midweeks you can use:
-
-```
-filters[los]=4&filters[wday]=1
-```
-
-You to search on ranges of length of stays, you can use e.g.:
-
-```
-filters[los]=1..21
-```
-
-The new api makes it possible to do much more elaborate filtering, grouping and sorting, which makes it really flexible for doing all kinds of searches. This is beyond the scope of this document, but if you're interested, you can take a look [here](https://developers.bookingexperts.com/#search-availabilities).
-
-The datastructure returned by both apis is also slightly different.
+The new api does not support named length of stays (`week`, `midweek`, `weekend` etc.). Instead you should always use a numerical `los`. 
 
 Old api
 --------
@@ -378,34 +354,14 @@ New api
 --------
 
 ```json
-{
-  "data": [
-    {
-      "type": "availabilities",
-      "id": 21937190,
-      "relationships" : {
-        "discount_campaign" : {
-          "data" : {
-            "id" : "2603",
-            "type" : "discount_campaigns"
-          }
-        }
-      },
-      "attributes": {
-        "start_date": "2017-08-01",
-        "los": 2,
-        "price": 400.0,
-        "original_price": 500.0,
-        "rent_price": 220.0,
-        "original_rent_price": 320.0,
-        "stock": 1
-      }
-    }
-  ]
-}
+start_date,los,rent_amount,discounted_rent_amount,discount_campaign_id,stock,available_for_pets
+2019-08-15,2,40.00,32.00,4,1,0
+2019-08-15,3,70.00,56.00,4,1,0
+2019-08-15,4,100.00,80.00,4,1,0
+2019-08-16,2,60.00,48.00,4,1,0
 ```
 
-The important differences are that the new api uses `start_date` / `los` pairs to describe periods, while the old api uses `arrival_date` / `checkout_date` pairs. Also, the old api contains either the all-in price, or the rent price, depending on whether `number_of_adults` is passed to the query. The new api contains both in the form of `price` and `original_price` which contains the all-in price, and `rent_price` and `original_rent_price` which contains the rent price.
+The important differences are that the new api uses `start_date` / `los` pairs to describe periods, while the old api uses `arrival_date` / `checkout_date` pairs. 
 
 For discounts, the old api contained the `discount_names` attribute, that immediately contained the name of applicable discounts. The new api contains a relation with the id of a discount campaign. If you want to show discount names, you should synchronise those [by calling the discount_campaigns endpoint](https://developers.bookingexperts.com/#list-all-discount-campaigns) like this:
 
@@ -434,8 +390,6 @@ Which will respond with a lot more information than we used to have, like images
   ]
 }
 ```
-
-Finally note the `stock` attribute. This attribute has moved from the `categories` call in the old api to this place, so if you depend on `stock` this is where you should now get this information from.
 
 Reservation
 ===========
